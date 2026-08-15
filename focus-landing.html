@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>集中力UP — ポモドーロで、今日の勉強を終わらせる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1B14;
+    --bg-soft: #16241C;
+    --paper: #F7F3E8;
+    --paper-dim: #EAE4D3;
+    --focus: #FF6B4A;
+    --rest: #3A6B4F;
+    --rest-bright: #5FA97C;
+    --ink: #F5F5F0;
+    --ink-dim: #8FA096;
+    --line: rgba(245, 245, 240, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== ヘッダー ===== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(15, 27, 20, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .logo-mark {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--focus);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .logo-mark::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 2px; height: 9px;
+    background: var(--bg);
+    transform: translate(-50%, -100%);
+    border-radius: 2px;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 8px; height: 2px;
+    background: var(--bg);
+    transform: translate(0, -50%);
+    border-radius: 2px;
+    transform-origin: left center;
+  }
+  .header-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--focus);
+    color: #1A0F0A;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .header-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(255, 107, 74, 0.35);
+  }
+
+  /* ===== ヒーロー ===== */
+  .hero {
+    padding: 160px 0 100px;
+    position: relative;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -10%; right: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,107,74,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 60px;
+    align-items: center;
+    position: relative;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--focus);
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 18px; height: 1px;
+    background: var(--focus);
+  }
+  .hero h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--paper);
+  }
+  .hero h1 .accent { color: var(--focus); }
+  .hero-lead {
+    margin-top: 24px;
+    font-size: 17px;
+    color: var(--ink-dim);
+    max-width: 46ch;
+  }
+  .hero-actions {
+    margin-top: 36px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 28px;
+    background: var(--focus);
+    color: #1A0F0A;
+    font-weight: 700;
+    font-size: 15px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 10px 30px rgba(255, 107, 74, 0.25);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(255, 107, 74, 0.4);
+  }
+  .btn-primary svg { width: 18px; height: 18px; }
+  .hero-note {
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+  .hero-note strong { color: var(--paper); }
+
+  /* ===== ヒーロー：タイマーの実演 ===== */
+  .timer-card {
+    background: var(--paper);
+    border-radius: 28px;
+    padding: 36px 32px 30px;
+    color: var(--bg);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.45);
+    position: relative;
+  }
+  .timer-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .timer-phase {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--focus);
+  }
+  .timer-set {
+    font-size: 12px;
+    color: #6B6355;
+    font-weight: 500;
+  }
+  .timer-subject {
+    font-size: 13px;
+    color: #6B6355;
+    margin-bottom: 18px;
+  }
+  .timer-display {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: clamp(64px, 9vw, 88px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .timer-progress-track {
+    margin-top: 24px;
+    height: 6px;
+    background: var(--paper-dim);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-progress-fill {
+    height: 100%;
+    background: var(--focus);
+    border-radius: 999px;
+    width: 100%;
+    transition: width 1s linear;
+  }
+  .timer-dots {
+    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+  }
+  .timer-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--paper-dim);
+  }
+  .timer-dot.done { background: var(--focus); }
+  .timer-dot.current { background: var(--focus); box-shadow: 0 0 0 4px rgba(255,107,74,0.18); }
+
+  /* ===== セクション共通 ===== */
+  section { position: relative; }
+  .section-pad { padding: 100px 0; }
+  .section-head {
+    max-width: 640px;
+    margin-bottom: 56px;
+  }
+  .section-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rest-bright);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 900;
+    color: var(--paper);
+    line-height: 1.4;
+  }
+  .section-head p {
+    margin-top: 14px;
+    color: var(--ink-dim);
+    font-size: 16px;
+  }
+
+  .rule {
+    border: none;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ===== 機能：時間割スタイル ===== */
+  .feature-table {
+    border-top: 1px solid var(--line);
+  }
+  .feature-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 1.3fr;
+    gap: 32px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+  .feature-period {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 13px;
+    color: var(--ink-dim);
+    padding-top: 4px;
+  }
+  .feature-period span {
+    display: block;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--focus);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .feature-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--paper);
+  }
+  .feature-desc {
+    color: var(--ink-dim);
+    font-size: 15px;
+  }
+
+  /* ===== 環境を整える：カード3枚 ===== */
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .env-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 24px;
+  }
+  .env-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: rgba(255,107,74,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .env-icon svg { width: 20px; height: 20px; stroke: var(--focus); }
+  .env-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 8px;
+  }
+  .env-card p {
+    font-size: 14px;
+    color: var(--ink-dim);
+  }
+
+  /* ===== ダウンロード：ストアセクション ===== */
+  .store-section {
+    background: var(--paper);
+    color: var(--bg);
+    border-radius: 32px;
+    padding: 64px 56px;
+    margin: 0 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .store-section::after {
+    content: "";
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(58, 107, 79, 0.14);
+  }
+  .store-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    position: relative;
+  }
+  .store-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rest);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .store-section h2 {
+    font-size: clamp(24px, 3.2vw, 32px);
+    font-weight: 900;
+    line-height: 1.4;
+  }
+  .store-section h2 .brand { color: var(--focus); }
+  .store-lead {
+    margin-top: 16px;
+    font-size: 15px;
+    color: #55503F;
+    max-width: 46ch;
+  }
+  .store-dl {
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .btn-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 26px;
+    background: var(--bg);
+    color: var(--paper);
+    font-weight: 700;
+    font-size: 15px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.25);
+  }
+  .btn-dark svg { width: 18px; height: 18px; }
+  .store-fineprint {
+    font-size: 12.5px;
+    color: #6B6355;
+  }
+
+  .store-card {
+    background: var(--bg);
+    border-radius: 22px;
+    padding: 28px;
+    color: var(--paper);
+  }
+  .store-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+  .store-card-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--focus), #C94A2E);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: #1A0F0A;
+    flex-shrink: 0;
+  }
+  .store-card-head h3 { font-size: 16px; font-weight: 700; }
+  .store-card-head p { font-size: 12.5px; color: var(--ink-dim); margin-top: 2px; }
+  .store-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .store-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--ink-dim);
+  }
+  .store-list li::before {
+    content: "";
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--rest-bright);
+    flex-shrink: 0;
+    transform: translateY(-2px);
+  }
+  .store-list strong { color: var(--paper); font-weight: 700; }
+
+  /* ===== FAQ ===== */
+  .faq-item {
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .faq-item:first-child { border-top: 1px solid var(--line); }
+  .faq-q {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 8px;
+  }
+  .faq-a {
+    font-size: 14.5px;
+    color: var(--ink-dim);
+    max-width: 62ch;
+  }
+
+  /* ===== フッター ===== */
+  .footer {
+    padding: 48px 0 40px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-note {
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+
+  /* ===== レスポンシブ ===== */
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .hero { padding: 120px 0 70px; }
+    .feature-row { grid-template-columns: 60px 1fr; }
+    .feature-desc { grid-column: 2 / 3; }
+    .env-grid { grid-template-columns: 1fr; }
+    .store-grid { grid-template-columns: 1fr; }
+    .store-section { padding: 40px 28px; margin: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true"></span>
+      集中力UP
+    </div>
+    <a class="header-cta" href="#download">
+      APKを入手
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== ヒーロー ===== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">POMODORO TIMER FOR STUDY</div>
+        <h1>25分集中して、<br>5分休む。<br><span class="accent">それだけで、続く。</span></h1>
+        <p class="hero-lead">
+          集中力UPは、ポモドーロ・テクニックで勉強を進めるためのタイマーアプリです。
+          教科を自動で切り替えながら、25分の集中と5分の休憩を繰り返し、4セットごとに15分の長い休憩を挟みます。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+            ShumaiAppStoreで入手
+          </a>
+          <span class="hero-note"><strong>shumaistudio</strong> 制作 ／ Android対応</span>
+        </div>
+      </div>
+
+      <div class="timer-card" role="img" aria-label="25分の集中タイマーが動いているアプリ画面のイメージ">
+        <div class="timer-card-top">
+          <span class="timer-phase" id="demoPhase">集中タイム</span>
+          <span class="timer-set" id="demoSet">セット 1 / 8</span>
+        </div>
+        <div class="timer-subject" id="demoSubject">数学</div>
+        <div class="timer-display" id="demoTime">25:00</div>
+        <div class="timer-progress-track">
+          <div class="timer-progress-fill" id="demoProgress"></div>
+        </div>
+        <div class="timer-dots" id="demoDots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 機能：時間割 ===== -->
+  <section class="section-pad">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-eyebrow">FUNCTION / 機能</div>
+        <h2>アプリの中身は、6つの時間割でできている</h2>
+        <p>特別な操作は必要ありません。教科と時間を決めたら、あとはアプリが進行を管理します。</p>
+      </div>
+
+      <div class="feature-table">
+        <div class="feature-row">
+          <div class="feature-period"><span>01</span>タイマー</div>
+          <div class="feature-title">時間は自由に設定できる</div>
+          <div class="feature-desc">集中時間・休憩時間・長い休憩・セット数を、自分のペースに合わせて数字で決められます。25分が基本ですが、変更も自在です。</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-period"><span>02</span>教科</div>
+          <div class="feature-title">教科は数十分おきに自動で切り替わる</div>
+          <div class="feature-desc">数学、英語、理科…と勉強する教科を登録しておくと、セットが進むごとに自動でローテーションします。次に何をやるか迷いません。</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-period"><span>03</span>休憩</div>
+          <div class="feature-title">25分ごとに5分の休憩を挟む</div>
+          <div class="feature-desc">ポモドーロ・テクニックの基本サイクルです。集中が終わると自動で休憩に切り替わり、時間になれば再び集中がはじまります。</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-period"><span>04</span>環境</div>
+          <div class="feature-title">通知を止め、他のアプリに逃げられなくする</div>
+          <div class="feature-desc">集中中は通知を強制的にOFFにし、画面を固定して他のアプリに切り替えられないようにします。誘惑そのものを断ちます。</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-period"><span>05</span>長休憩</div>
+          <div class="feature-title">4セットごとに15分の休みをとる</div>
+          <div class="feature-desc">集中と休憩を4セット繰り返すごとに、15分間のまとまった休憩が自動で入ります。頭をしっかり休めてから次に進めます。</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-period"><span>06</span>調整</div>
+          <div class="feature-title">1セット単位で時間を決められる</div>
+          <div class="feature-desc">「25分＋5分」を1セットとして、開始前にまとめて設定。自分の集中が続く長さに合わせて微調整できます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 環境を整える ===== -->
+  <section class="section-pad" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-eyebrow">FOCUS ENVIRONMENT / 集中環境</div>
+        <h2>誘惑を、意志の力に頼らず断つ</h2>
+        <p>スマホが気になるのは、意志が弱いからではありません。仕組みで断てば、集中は自然に続きます。</p>
+      </div>
+
+      <div class="env-grid">
+        <div class="env-card">
+          <div class="env-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><path d="M18 8a6 6 0 0 1-5.14 5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </div>
+          <h3>通知を強制OFF</h3>
+          <p>集中している間は、あらゆる通知をブロック。終わったら自動で元に戻ります。</p>
+        </div>
+        <div class="env-card">
+          <div class="env-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          </div>
+          <h3>他アプリをブロック</h3>
+          <p>画面を固定し、SNSやゲームに逃げられない状態を作ります。</p>
+        </div>
+        <div class="env-card">
+          <div class="env-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>時間で自動進行</h3>
+          <p>集中・休憩・長休憩の切り替えはすべて自動。時計を見る必要がありません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule wrap">
+
+  <!-- ===== ダウンロード ===== -->
+  <section class="section-pad" id="download">
+    <div class="store-section">
+      <div class="store-grid">
+        <div>
+          <div class="store-eyebrow">DOWNLOAD / 入手方法</div>
+          <h2>集中力UPは、<br><span class="brand">ShumaiAppStore</span> の中にあります</h2>
+          <p class="store-lead">
+            集中力UPは shumaistudio が制作したアプリです。同じく shumaistudio が運営するアプリストア「ShumaiAppStore」から、APKファイルとしてダウンロードできます。
+          </p>
+          <div class="store-dl">
+            <a class="btn-dark" href="https://github.com/shumaistudio/ShumaiAppStore/releases/download/APK/ShumaiAppStore.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+              ShumaiAppStore.apk をダウンロード
+            </a>
+          </div>
+          <p class="store-fineprint" style="margin-top:16px;">
+            ダウンロード後、端末の設定で「提供元不明のアプリ」のインストールを許可すると導入できます。ShumaiAppStore経由で集中力UPをはじめ、shumaistudioの他のアプリも入手できます。
+          </p>
+        </div>
+
+        <div class="store-card">
+          <div class="store-card-head">
+            <div class="store-card-icon">SA</div>
+            <div>
+              <h3>ShumaiAppStore</h3>
+              <p>by shumaistudio</p>
+            </div>
+          </div>
+          <ul class="store-list">
+            <li><strong>集中力UP</strong>を含む、shumaistudio制作アプリをまとめて入手</li>
+            <li>Android端末にAPKファイルとして直接インストール</li>
+            <li>ストア自体もAPKとして配布・無料で利用可能</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section-pad">
+    <div class="wrap" style="max-width: 760px;">
+      <div class="section-head" style="margin-bottom:36px;">
+        <div class="section-eyebrow">FAQ / よくある質問</div>
+        <h2>はじめる前に</h2>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">集中力UPは無料ですか？</div>
+        <div class="faq-a">はい。ShumaiAppStore経由で無料でダウンロードできます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">ShumaiAppStoreとは何ですか？</div>
+        <div class="faq-a">shumaistudioが制作・運営するAndroid向けアプリストアです。集中力UPを含む、shumaistudioのアプリをまとめて入手できます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">教科はいくつまで登録できますか？</div>
+        <div class="faq-a">数に制限はありません。アプリ内でいつでも追加・削除できます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">時間の設定はあとから変更できますか？</div>
+        <div class="faq-a">集中時間・休憩時間・長休憩・セット数は、開始前にいつでも自由に変更できます。</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true"></span>
+      集中力UP
+    </div>
+    <p class="footer-note">by shumaistudio ／ ShumaiAppStore経由で配布</p>
+  </div>
+</footer>
+
+<script>
+  // ヒーローの実演タイマー：25:00から本当にカウントダウンし、
+  // ポモドーロのサイクル（集中→休憩、4セットごとに長休憩）をループ演出する。
+  (function () {
+    const FOCUS_SEC = 25 * 60;
+    const BREAK_SEC = 5 * 60;
+    const LONG_BREAK_SEC = 15 * 60;
+    const TOTAL_SETS = 8;
+    const SPEED = 30; // 演出用の加速率（実時間の30倍速で進める）
+
+    const subjects = ['数学', '英語', '理科', '国語'];
+
+    const phaseEl = document.getElementById('demoPhase');
+    const setEl = document.getElementById('demoSet');
+    const subjectEl = document.getElementById('demoSubject');
+    const timeEl = document.getElementById('demoTime');
+    const progressEl = document.getElementById('demoProgress');
+    const dotsEl = document.getElementById('demoDots');
+
+    let currentSet = 1;
+    let subjectIndex = 0;
+    let phase = 'FOCUS'; // FOCUS | SHORT_BREAK | LONG_BREAK
+    let secondsLeft = FOCUS_SEC;
+    let totalSeconds = FOCUS_SEC;
+
+    function renderDots() {
+      dotsEl.innerHTML = '';
+      for (let i = 1; i <= TOTAL_SETS; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'timer-dot';
+        if (i < currentSet) dot.classList.add('done');
+        if (i === currentSet) dot.classList.add('current');
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    function format(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function render() {
+      timeEl.textContent = format(secondsLeft);
+      progressEl.style.width = ((secondsLeft / totalSeconds) * 100) + '%';
+      setEl.textContent = `セット ${currentSet} / ${TOTAL_SETS}`;
+
+      if (phase === 'FOCUS') {
+        phaseEl.textContent = '集中タイム';
+        phaseEl.style.color = 'var(--focus)';
+        subjectEl.textContent = subjects[subjectIndex % subjects.length];
+        subjectEl.style.visibility = 'visible';
+      } else if (phase === 'SHORT_BREAK') {
+        phaseEl.textContent = '休憩タイム';
+        phaseEl.style.color = 'var(--rest)';
+        subjectEl.style.visibility = 'hidden';
+      } else {
+        phaseEl.textContent = '長い休憩タイム';
+        phaseEl.style.color = 'var(--rest)';
+        subjectEl.style.visibility = 'hidden';
+      }
+      renderDots();
+    }
+
+    function nextPhase() {
+      if (phase === 'FOCUS') {
+        phase = (currentSet % 4 === 0) ? 'LONG_BREAK' : 'SHORT_BREAK';
+        totalSeconds = phase === 'LONG_BREAK' ? LONG_BREAK_SEC : BREAK_SEC;
+      } else {
+        if (currentSet >= TOTAL_SETS) {
+          currentSet = 1;
+          subjectIndex = 0;
+        } else {
+          currentSet += 1;
+          subjectIndex = (subjectIndex + 1) % subjects.length;
+        }
+        phase = 'FOCUS';
+        totalSeconds = FOCUS_SEC;
+      }
+      secondsLeft = totalSeconds;
+    }
+
+    render();
+
+    setInterval(() => {
+      secondsLeft -= SPEED;
+      if (secondsLeft <= 0) {
+        nextPhase();
+      }
+      render();
+    }, 1000);
+  })();
+</script>
+
+</body>
+</html>
